@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Guide - Document Manager for Obsidian</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #7c3aed;
+            --primary-dark: #6d28d9;
+            --secondary: #06b6d4;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --bg-soft: #1e293b;
+            --bg-muted: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #475569;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--bg-soft), var(--bg));
+            border-bottom: 1px solid var(--bg-muted);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .intro {
+            background: var(--bg-soft);
+            border-left: 4px solid var(--accent);
+            padding: 1.5rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .intro p {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Table of Contents */
+        .toc {
+            background: var(--bg-soft);
+            border-radius: 0.75rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .toc h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .toc a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            transition: all 0.3s;
+            display: block;
+        }
+
+        .toc a:hover {
+            color: var(--primary);
+            background: var(--bg-muted);
+        }
+
+        /* Section Styles */
+        .section {
+            margin-bottom: 3rem;
+        }
+
+        .section h2 {
+            color: var(--primary);
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--bg-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section h3 {
+            color: var(--secondary);
+            font-size: 1.25rem;
+            margin: 1.5rem 0 1rem;
+        }
+
+        .section h4 {
+            color: var(--accent);
+            font-size: 1.1rem;
+            margin: 1rem 0 0.75rem;
+        }
+
+        .section p {
+            color: var(--text);
+            margin-bottom: 1rem;
+        }
+
+        /* Architecture Diagram */
+        .architecture-diagram {
+            background: #1a1a2e;
+            border: 1px solid var(--bg-muted);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+
+        .architecture-diagram pre {
+            color: var(--text-muted);
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.75rem;
+            white-space: pre;
+            line-height: 1.4;
+        }
+
+        /* File Tree */
+        .file-tree {
+            background: var(--bg-soft);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.85rem;
+        }
+
+        .file-tree .folder { color: var(--primary); }
+        .file-tree .file { color: var(--text-muted); }
+        .file-tree .main-file { color: var(--secondary); }
+        .file-tree .comment { color: #5c6370; }
+
+        /* Code Blocks */
+        .code-block {
+            background: #1a1a2e;
+            border: 1px solid var(--bg-muted);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .code-header {
+            background: var(--bg-muted);
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-header .lang {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .code-block pre {
+            padding: 1rem;
+            overflow-x: auto;
+        }
+
+        .code-block code {
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--text);
+        }
+
+        /* Syntax highlighting */
+        .keyword { color: #c678dd; }
+        .type { color: #e5c07b; }
+        .string { color: #98c379; }
+        .comment { color: #5c6370; font-style: italic; }
+        .function { color: #61afef; }
+        .property { color: #e06c75; }
+        .number { color: #d19a66; }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            background: var(--bg-soft);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .data-table th {
+            background: var(--bg-muted);
+            color: var(--primary);
+            text-align: left;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--bg-muted);
+            color: var(--text);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table code {
+            background: var(--bg);
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.85rem;
+            color: var(--secondary);
+        }
+
+        /* Checklist */
+        .checklist {
+            background: var(--bg-soft);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--bg-muted);
+        }
+
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+
+        .check-box {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--bg-muted);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .check-box:hover {
+            border-color: var(--success);
+        }
+
+        .check-box.checked {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .check-box.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+        }
+
+        /* Command Boxes */
+        .command-box {
+            background: #1a1a2e;
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            font-family: 'Monaco', 'Consolas', monospace;
+        }
+
+        .command-box .prompt {
+            color: var(--success);
+        }
+
+        .command-box .command {
+            color: var(--text);
+        }
+
+        .command-box .output {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* Info Boxes */
+        .info-box {
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid var(--secondary);
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .info-box h4 {
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .success-box {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .success-box h4 {
+            color: var(--success);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Lists */
+        .section ul, .section ol {
+            margin: 1rem 0 1rem 1.5rem;
+            color: var(--text);
+        }
+
+        .section li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Resource Links */
+        .resource-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .resource-list li {
+            margin-bottom: 0.75rem;
+        }
+
+        .resource-list a {
+            color: var(--secondary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        .resource-list a:hover {
+            color: var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-soft);
+            border-top: 1px solid var(--bg-muted);
+            padding: 2rem;
+            margin-top: 3rem;
+            text-align: center;
+        }
+
+        .footer-quote {
+            color: var(--accent);
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+
+        .footer-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .toc-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .architecture-diagram pre {
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>🛠️ Developer Guide</h1>
+            <a href="index.html" class="back-link">← Back to Main Page</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="intro">
+            <p>Technical documentation for plugin development and customization</p>
+        </div>
+
+        <!-- Table of Contents -->
+        <nav class="toc">
+            <h2>📑 Table of Contents</h2>
+            <div class="toc-grid">
+                <a href="#architecture">📐 Architecture Overview</a>
+                <a href="#file-structure">🗂️ File Structure</a>
+                <a href="#dev-setup">🔧 Development Setup</a>
+                <a href="#data-models">📊 Data Models</a>
+                <a href="#plugin-lifecycle">🔌 Plugin Lifecycle</a>
+                <a href="#view-component">🖼️ View Component</a>
+                <a href="#thumbnails">🖼️ Thumbnail Generator</a>
+                <a href="#css">🎨 CSS Architecture</a>
+                <a href="#testing">🧪 Testing</a>
+                <a href="#deployment">🚀 Deployment</a>
+                <a href="#api">📝 API Reference</a>
+                <a href="#resources">📚 Resources</a>
+            </div>
+        </nav>
+
+        <!-- Architecture Overview -->
+        <section id="architecture" class="section">
+            <h2>📐 Architecture Overview</h2>
+            <div class="architecture-diagram">
+<pre>
+┌─────────────────────────────────────────────────────────────────┐
+│                      DOCUMENT MANAGER                           │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  ┌──────────────┐  ┌─────────────────┐  ┌──────────────────┐   │
+│  │    Plugin    │  │  DocumentView   │  │   SettingTab     │   │
+│  │   (main.ts)  │──│ (document-view) │──│   (settings)     │   │
+│  └──────────────┘  └─────────────────┘  └──────────────────┘   │
+│         │                  │                     │              │
+│         ▼                  ▼                     ▼              │
+│  ┌─────────────────────────────────────────────────────────┐   │
+│  │                     DATA LAYER                          │   │
+│  │  ┌───────────┐  ┌────────────┐  ┌───────────────────┐  │   │
+│  │  │  Models   │  │ Thumbnails │  │  Document Index   │  │   │
+│  │  │ (models)  │  │(thumbnails)│  │   (in-memory)     │  │   │
+│  │  └───────────┘  └────────────┘  └───────────────────┘  │   │
+│  └─────────────────────────────────────────────────────────┘   │
+│         │                                                       │
+│         ▼                                                       │
+│  ┌─────────────────────────────────────────────────────────┐   │
+│  │                   OBSIDIAN VAULT                        │   │
+│  │  Markdown (.md) | PDF (.pdf) | EPUB (.epub) | Images    │   │
+│  └─────────────────────────────────────────────────────────┘   │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+</pre>
+            </div>
+        </section>
+
+        <!-- File Structure -->
+        <section id="file-structure" class="section">
+            <h2>🗂️ File Structure</h2>
+            <div class="file-tree">
+<span class="folder">document-manager/</span>
+│
+├── <span class="main-file">main.ts</span>                    <span class="comment"># Plugin entry point</span>
+│   ├── DocumentManagerPlugin  <span class="comment"># Main plugin class</span>
+│   ├── onload()              <span class="comment"># Plugin initialization</span>
+│   ├── activateView()        <span class="comment"># View activation</span>
+│   └── indexDocuments()      <span class="comment"># Document scanning</span>
+│
+├── <span class="folder">src/</span>
+│   ├── <span class="main-file">document-view.ts</span>       <span class="comment"># Main view component</span>
+│   │   ├── DocumentManagerView (ItemView)
+│   │   ├── buildSidebar()    <span class="comment"># Filter sidebar</span>
+│   │   ├── buildToolbar()    <span class="comment"># View controls</span>
+│   │   └── renderDocuments() <span class="comment"># Document rendering</span>
+│   │
+│   ├── <span class="file">models.ts</span>              <span class="comment"># Data models & utilities</span>
+│   ├── <span class="file">settings.ts</span>            <span class="comment"># Settings tab</span>
+│   └── <span class="file">thumbnails.ts</span>          <span class="comment"># Thumbnail generation</span>
+│
+├── <span class="file">styles.css</span>                 <span class="comment"># All CSS styles</span>
+├── <span class="file">manifest.json</span>              <span class="comment"># Plugin metadata</span>
+├── <span class="file">package.json</span>               <span class="comment"># Dependencies</span>
+├── <span class="file">tsconfig.json</span>              <span class="comment"># TypeScript config</span>
+└── <span class="file">esbuild.config.mjs</span>         <span class="comment"># Build configuration</span>
+            </div>
+        </section>
+
+        <!-- Development Setup -->
+        <section id="dev-setup" class="section">
+            <h2>🔧 Development Setup</h2>
+
+            <h3>Prerequisites</h3>
+            <div class="command-box">
+                <div><span class="prompt">#</span> <span class="command">Required</span></div>
+                <div><span class="prompt">$</span> <span class="command">node --version</span>  <span class="output"># v16.0.0 or higher</span></div>
+                <div><span class="prompt">$</span> <span class="command">npm --version</span>   <span class="output"># v7.0.0 or higher</span></div>
+            </div>
+
+            <h3>Initial Setup</h3>
+            <div class="command-box">
+                <div><span class="prompt">#</span> <span class="command">Navigate to plugin folder</span></div>
+                <div><span class="prompt">$</span> <span class="command">cd /path/to/vault/.obsidian/plugins/document-manager</span></div>
+                <div style="margin-top: 0.5rem;"><span class="prompt">#</span> <span class="command">Install dependencies</span></div>
+                <div><span class="prompt">$</span> <span class="command">npm install</span></div>
+                <div style="margin-top: 0.5rem;"><span class="prompt">#</span> <span class="command">Start development mode</span></div>
+                <div><span class="prompt">$</span> <span class="command">npm run dev</span></div>
+            </div>
+
+            <h3>Build Commands</h3>
+            <table class="data-table">
+                <tr>
+                    <th>Command</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><code>npm run dev</code></td>
+                    <td>Development with watch mode</td>
+                </tr>
+                <tr>
+                    <td><code>npm run build</code></td>
+                    <td>Production build</td>
+                </tr>
+                <tr>
+                    <td><code>npx tsc --noEmit</code></td>
+                    <td>Type checking only</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- Data Models -->
+        <section id="data-models" class="section">
+            <h2>📊 Data Models</h2>
+
+            <h3>Document Interface</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">TypeScript</span>
+                    <span>Document</span>
+                </div>
+<pre><code><span class="keyword">interface</span> <span class="type">Document</span> {
+    <span class="property">id</span>: <span class="type">string</span>;              <span class="comment">// File path as unique ID</span>
+    <span class="property">file</span>: <span class="type">TFile</span>;             <span class="comment">// Obsidian file reference</span>
+    <span class="property">title</span>: <span class="type">string</span>;           <span class="comment">// Display title</span>
+    <span class="property">type</span>: <span class="type">DocumentType</span>;      <span class="comment">// 'markdown' | 'pdf' | 'epub' | 'image'</span>
+    <span class="property">path</span>: <span class="type">string</span>;            <span class="comment">// Full vault path</span>
+    <span class="property">folder</span>: <span class="type">string</span>;          <span class="comment">// Parent folder</span>
+    
+    <span class="comment">// Metadata from frontmatter</span>
+    <span class="property">cover</span>?: <span class="type">string</span>;          <span class="comment">// Cover image path</span>
+    <span class="property">category</span>?: <span class="type">string</span>;       <span class="comment">// Category property</span>
+    <span class="property">tags</span>: <span class="type">string</span>[];          <span class="comment">// Tags array</span>
+    <span class="property">author</span>?: <span class="type">string</span>;         <span class="comment">// Author name</span>
+    <span class="property">description</span>?: <span class="type">string</span>;    <span class="comment">// Brief description</span>
+    <span class="property">status</span>?: <span class="type">string</span>;         <span class="comment">// Workflow status</span>
+    <span class="property">rating</span>?: <span class="type">number</span>;         <span class="comment">// 1-5 star rating</span>
+    
+    <span class="comment">// Timestamps</span>
+    <span class="property">dateCreated</span>: <span class="type">number</span>;
+    <span class="property">dateModified</span>: <span class="type">number</span>;
+    
+    <span class="comment">// Computed properties</span>
+    <span class="property">thumbnail</span>?: <span class="type">string</span>;
+    <span class="property">excerpt</span>?: <span class="type">string</span>;
+    <span class="property">wordCount</span>?: <span class="type">number</span>;
+    <span class="property">size</span>: <span class="type">number</span>;
+}</code></pre>
+            </div>
+
+            <h3>Type Definitions</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">TypeScript</span>
+                    <span>Types</span>
+                </div>
+<pre><code><span class="keyword">type</span> <span class="type">DocumentType</span> = <span class="string">'markdown'</span> | <span class="string">'pdf'</span> | <span class="string">'epub'</span> | <span class="string">'image'</span>;
+
+<span class="keyword">type</span> <span class="type">SortOption</span> = <span class="string">'title'</span> | <span class="string">'dateCreated'</span> | <span class="string">'dateModified'</span> | <span class="string">'type'</span> | <span class="string">'category'</span> | <span class="string">'rating'</span>;
+
+<span class="keyword">type</span> <span class="type">ViewMode</span> = <span class="string">'grid'</span> | <span class="string">'list'</span> | <span class="string">'table'</span>;</code></pre>
+            </div>
+
+            <h3>FilterOptions Interface</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">TypeScript</span>
+                    <span>FilterOptions</span>
+                </div>
+<pre><code><span class="keyword">interface</span> <span class="type">FilterOptions</span> {
+    <span class="property">type</span>?: <span class="type">DocumentType</span> | <span class="string">'all'</span>;
+    <span class="property">category</span>?: <span class="type">string</span>;
+    <span class="property">tags</span>?: <span class="type">string</span>[];
+    <span class="property">status</span>?: <span class="type">string</span>;
+    <span class="property">folder</span>?: <span class="type">string</span>;
+    <span class="property">search</span>?: <span class="type">string</span>;
+    <span class="property">rating</span>?: <span class="type">number</span>;
+}</code></pre>
+            </div>
+        </section>
+
+        <!-- Plugin Lifecycle -->
+        <section id="plugin-lifecycle" class="section">
+            <h2>🔌 Plugin Lifecycle</h2>
+
+            <h3>Initialization (onload)</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">TypeScript</span>
+                    <span>Plugin onload()</span>
+                </div>
+<pre><code><span class="keyword">async</span> <span class="function">onload</span>(): <span class="type">Promise</span><<span class="type">void</span>> {
+    <span class="comment">// 1. Load settings</span>
+    <span class="keyword">await</span> <span class="keyword">this</span>.<span class="function">loadSettings</span>();
+    
+    <span class="comment">// 2. Initialize thumbnail generator</span>
+    <span class="keyword">this</span>.thumbnailGenerator = <span class="keyword">new</span> <span class="type">ThumbnailGenerator</span>(<span class="keyword">this</span>.app, <span class="keyword">this</span>);
+    
+    <span class="comment">// 3. Register view</span>
+    <span class="keyword">this</span>.<span class="function">registerView</span>(
+        DOCUMENT_VIEW_TYPE,
+        (leaf) => <span class="keyword">new</span> <span class="type">DocumentManagerView</span>(leaf, <span class="keyword">this</span>)
+    );
+    
+    <span class="comment">// 4. Add ribbon icon</span>
+    <span class="keyword">this</span>.<span class="function">addRibbonIcon</span>(<span class="string">'library'</span>, <span class="string">'Document Manager'</span>, () => {
+        <span class="keyword">this</span>.<span class="function">activateView</span>();
+    });
+    
+    <span class="comment">// 5. Add commands</span>
+    <span class="keyword">this</span>.<span class="function">addCommand</span>({
+        <span class="property">id</span>: <span class="string">'open-document-manager'</span>,
+        <span class="property">name</span>: <span class="string">'Open Document Manager'</span>,
+        <span class="property">callback</span>: () => <span class="keyword">this</span>.<span class="function">activateView</span>()
+    });
+    
+    <span class="comment">// 6. Add settings tab</span>
+    <span class="keyword">this</span>.<span class="function">addSettingTab</span>(<span class="keyword">new</span> <span class="type">DocumentManagerSettingTab</span>(<span class="keyword">this</span>.app, <span class="keyword">this</span>));
+}</code></pre>
+            </div>
+
+            <h3>Document Indexing</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">TypeScript</span>
+                    <span>indexDocuments()</span>
+                </div>
+<pre><code><span class="keyword">async</span> <span class="function">indexDocuments</span>(): <span class="type">Promise</span><<span class="type">Document</span>[]> {
+    <span class="keyword">const</span> files = <span class="keyword">this</span>.app.vault.<span class="function">getFiles</span>();
+    <span class="keyword">const</span> documents: <span class="type">Document</span>[] = [];
+
+    <span class="keyword">for</span> (<span class="keyword">const</span> file <span class="keyword">of</span> files) {
+        <span class="comment">// Check if file should be included</span>
+        <span class="keyword">if</span> (!<span class="function">shouldIncludeFile</span>(file, <span class="keyword">this</span>.settings)) {
+            <span class="keyword">continue</span>;
+        }
+
+        <span class="comment">// Check file type</span>
+        <span class="keyword">const</span> docType = <span class="function">getDocumentType</span>(file);
+        <span class="keyword">if</span> (!docType) <span class="keyword">continue</span>;
+
+        <span class="comment">// Parse document metadata</span>
+        <span class="keyword">const</span> doc = <span class="keyword">await</span> <span class="function">parseDocument</span>(file, <span class="keyword">this</span>.app, <span class="keyword">this</span>.settings);
+        documents.<span class="function">push</span>(doc);
+    }
+
+    <span class="keyword">this</span>.documents = documents;
+    <span class="keyword">return</span> documents;
+}</code></pre>
+            </div>
+        </section>
+
+        <!-- View Component -->
+        <section id="view-component" class="section">
+            <h2>🖼️ View Component</h2>
+
+            <h3>DocumentManagerView Structure</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">TypeScript</span>
+                    <span>DocumentManagerView</span>
+                </div>
+<pre><code><span class="keyword">class</span> <span class="type">DocumentManagerView</span> <span class="keyword">extends</span> <span class="type">ItemView</span> {
+    <span class="property">plugin</span>: <span class="type">DocumentManagerPlugin</span>;
+    <span class="keyword">private</span> <span class="property">documents</span>: <span class="type">Document</span>[] = [];
+    <span class="keyword">private</span> <span class="property">filteredDocuments</span>: <span class="type">Document</span>[] = [];
+    <span class="keyword">private</span> <span class="property">filters</span>: <span class="type">FilterOptions</span> = {};
+    <span class="keyword">private</span> <span class="property">viewMode</span>: <span class="type">ViewMode</span> = <span class="string">'grid'</span>;
+
+    <span class="keyword">async</span> <span class="function">onOpen</span>(): <span class="type">Promise</span><<span class="type">void</span>> {
+        <span class="keyword">this</span>.mainContainer = <span class="keyword">this</span>.contentEl.<span class="function">createDiv</span>({ <span class="property">cls</span>: <span class="string">'dm-container'</span> });
+        
+        <span class="comment">// Sidebar with filters</span>
+        <span class="keyword">this</span>.sidebarEl = <span class="keyword">this</span>.mainContainer.<span class="function">createDiv</span>({ <span class="property">cls</span>: <span class="string">'dm-sidebar'</span> });
+        <span class="keyword">this</span>.<span class="function">buildSidebar</span>();
+
+        <span class="comment">// Main content area</span>
+        <span class="keyword">this</span>.mainContentEl = <span class="keyword">this</span>.mainContainer.<span class="function">createDiv</span>({ <span class="property">cls</span>: <span class="string">'dm-main'</span> });
+        
+        <span class="comment">// Toolbar</span>
+        <span class="keyword">this</span>.toolbarEl = <span class="keyword">this</span>.mainContentEl.<span class="function">createDiv</span>({ <span class="property">cls</span>: <span class="string">'dm-toolbar'</span> });
+        <span class="keyword">this</span>.<span class="function">buildToolbar</span>();
+
+        <span class="comment">// Document grid</span>
+        <span class="keyword">this</span>.documentGridEl = <span class="keyword">this</span>.mainContentEl.<span class="function">createDiv</span>({ <span class="property">cls</span>: <span class="string">'dm-documents'</span> });
+
+        <span class="comment">// Load documents</span>
+        <span class="keyword">await</span> <span class="keyword">this</span>.<span class="function">loadDocuments</span>();
+    }
+}</code></pre>
+            </div>
+        </section>
+
+        <!-- Thumbnail Generator -->
+        <section id="thumbnails" class="section">
+            <h2>🖼️ Thumbnail Generator</h2>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">TypeScript</span>
+                    <span>ThumbnailGenerator</span>
+                </div>
+<pre><code><span class="keyword">class</span> <span class="type">ThumbnailGenerator</span> {
+    <span class="keyword">private</span> <span class="property">cache</span>: <span class="type">Map</span><<span class="type">string</span>, <span class="type">string</span>> = <span class="keyword">new</span> <span class="type">Map</span>();
+
+    <span class="keyword">async</span> <span class="function">getThumbnail</span>(doc: <span class="type">Document</span>): <span class="type">Promise</span><<span class="type">string</span> | <span class="keyword">null</span>> {
+        <span class="comment">// 1. Check for custom cover in frontmatter</span>
+        <span class="keyword">if</span> (doc.cover) {
+            <span class="keyword">const</span> coverPath = <span class="keyword">this</span>.<span class="function">resolveCoverPath</span>(doc.cover, doc.file);
+            <span class="keyword">const</span> coverFile = <span class="keyword">this</span>.app.vault.<span class="function">getAbstractFileByPath</span>(coverPath);
+            <span class="keyword">if</span> (coverFile <span class="keyword">instanceof</span> <span class="type">TFile</span>) {
+                <span class="keyword">return</span> <span class="keyword">this</span>.app.vault.<span class="function">getResourcePath</span>(coverFile);
+            }
+        }
+
+        <span class="comment">// 2. Check cache</span>
+        <span class="keyword">if</span> (<span class="keyword">this</span>.cache.<span class="function">has</span>(doc.id)) {
+            <span class="keyword">return</span> <span class="keyword">this</span>.cache.<span class="function">get</span>(doc.id) || <span class="keyword">null</span>;
+        }
+
+        <span class="comment">// 3. Generate based on type</span>
+        <span class="keyword">switch</span> (doc.type) {
+            <span class="keyword">case</span> <span class="string">'markdown'</span>:
+                <span class="keyword">return</span> <span class="keyword">this</span>.<span class="function">generateMarkdownThumbnail</span>(doc);
+            <span class="keyword">case</span> <span class="string">'image'</span>:
+                <span class="keyword">return</span> <span class="keyword">this</span>.app.vault.<span class="function">getResourcePath</span>(doc.file);
+            <span class="keyword">default</span>:
+                <span class="keyword">return</span> <span class="keyword">this</span>.<span class="function">getPlaceholder</span>(doc.type);
+        }
+    }
+}</code></pre>
+            </div>
+        </section>
+
+        <!-- CSS Architecture -->
+        <section id="css" class="section">
+            <h2>🎨 CSS Architecture</h2>
+
+            <h3>Key CSS Classes</h3>
+            <table class="data-table">
+                <tr>
+                    <th>Class</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><code>.dm-container</code></td>
+                    <td>Main flex container</td>
+                </tr>
+                <tr>
+                    <td><code>.dm-sidebar</code></td>
+                    <td>Filter sidebar</td>
+                </tr>
+                <tr>
+                    <td><code>.dm-main</code></td>
+                    <td>Main content area</td>
+                </tr>
+                <tr>
+                    <td><code>.dm-toolbar</code></td>
+                    <td>View controls toolbar</td>
+                </tr>
+                <tr>
+                    <td><code>.dm-documents</code></td>
+                    <td>Document grid/list container</td>
+                </tr>
+                <tr>
+                    <td><code>.dm-document-card</code></td>
+                    <td>Individual document card</td>
+                </tr>
+                <tr>
+                    <td><code>.dm-tag</code></td>
+                    <td>Tag badge</td>
+                </tr>
+            </table>
+
+            <h3>BEM-like Naming</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">CSS</span>
+                    <span>Naming Pattern</span>
+                </div>
+<pre><code><span class="comment">/* Block */</span>
+<span class="keyword">.dm-container</span> { }
+<span class="keyword">.dm-sidebar</span> { }
+
+<span class="comment">/* Element */</span>
+<span class="keyword">.dm-sidebar-section</span> { }
+<span class="keyword">.dm-toolbar-group</span> { }
+
+<span class="comment">/* Modifier */</span>
+<span class="keyword">.dm-sidebar.collapsed</span> { }
+<span class="keyword">.dm-view-btn.active</span> { }</code></pre>
+            </div>
+        </section>
+
+        <!-- Testing -->
+        <section id="testing" class="section">
+            <h2>🧪 Testing</h2>
+
+            <h3>Manual Testing Checklist</h3>
+            <div class="checklist">
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> Plugin loads without errors</div>
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> All view modes render correctly (Grid/List/Table)</div>
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> Filtering works for all filter types</div>
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> Sorting works in both directions</div>
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> Thumbnails generate for markdown files</div>
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> Custom covers load from frontmatter</div>
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> Context menu actions work</div>
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> Settings persist across reload</div>
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> File watchers update view on changes</div>
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> Performance acceptable with large vaults</div>
+            </div>
+        </section>
+
+        <!-- Deployment -->
+        <section id="deployment" class="section">
+            <h2>🚀 Deployment</h2>
+
+            <h3>Pre-release Checklist</h3>
+            <div class="checklist">
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> TypeScript compiles without errors</div>
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> No console errors in production</div>
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> manifest.json version updated</div>
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> README.md accurate</div>
+                <div class="checklist-item"><div class="check-box" onclick="this.classList.toggle('checked')"></div> Tested on Windows/Mac/Linux</div>
+            </div>
+
+            <h3>Build for Release</h3>
+            <div class="command-box">
+                <div><span class="prompt">$</span> <span class="command">rm -rf node_modules</span></div>
+                <div><span class="prompt">$</span> <span class="command">npm install</span></div>
+                <div><span class="prompt">$</span> <span class="command">npm run build</span></div>
+            </div>
+
+            <div class="success-box">
+                <h4>📦 Files to Distribute</h4>
+                <ul>
+                    <li><code>main.js</code></li>
+                    <li><code>manifest.json</code></li>
+                    <li><code>styles.css</code></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- API Reference -->
+        <section id="api" class="section">
+            <h2>📝 API Reference</h2>
+
+            <h3>Plugin Commands</h3>
+            <table class="data-table">
+                <tr>
+                    <th>Command ID</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><code>open-document-manager</code></td>
+                    <td>Open the document manager view</td>
+                </tr>
+                <tr>
+                    <td><code>reindex-documents</code></td>
+                    <td>Force reindex all documents</td>
+                </tr>
+                <tr>
+                    <td><code>clear-thumbnail-cache</code></td>
+                    <td>Clear cached thumbnails</td>
+                </tr>
+            </table>
+
+            <h3>Utility Functions</h3>
+            <table class="data-table">
+                <tr>
+                    <th>Function</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><code>getDocumentType(file)</code></td>
+                    <td>Get document type from file extension</td>
+                </tr>
+                <tr>
+                    <td><code>parseDocument(file, app, settings)</code></td>
+                    <td>Parse document metadata from file</td>
+                </tr>
+                <tr>
+                    <td><code>filterDocuments(docs, filters)</code></td>
+                    <td>Filter documents by criteria</td>
+                </tr>
+                <tr>
+                    <td><code>sortDocuments(docs, sortBy, desc)</code></td>
+                    <td>Sort documents by option</td>
+                </tr>
+                <tr>
+                    <td><code>getAllTags(docs)</code></td>
+                    <td>Get all unique tags from documents</td>
+                </tr>
+                <tr>
+                    <td><code>getAllCategories(docs)</code></td>
+                    <td>Get all unique categories</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- Resources -->
+        <section id="resources" class="section">
+            <h2>📚 Resources</h2>
+
+            <h3>Obsidian API</h3>
+            <ul class="resource-list">
+                <li><a href="https://docs.obsidian.md/" target="_blank">📖 Obsidian API Docs</a></li>
+                <li><a href="https://docs.obsidian.md/Plugins/Getting+started/Build+a+plugin" target="_blank">🔌 Plugin Developer Docs</a></li>
+                <li><a href="https://github.com/obsidianmd/obsidian-sample-plugin" target="_blank">📦 Sample Plugin</a></li>
+            </ul>
+
+            <h3>TypeScript</h3>
+            <ul class="resource-list">
+                <li><a href="https://www.typescriptlang.org/docs/" target="_blank">📘 TypeScript Handbook</a></li>
+            </ul>
+
+            <h3>CSS</h3>
+            <ul class="resource-list">
+                <li><a href="https://docs.obsidian.md/Reference/CSS+variables" target="_blank">🎨 Obsidian CSS Variables</a></li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p class="footer-quote">🛠️ Happy coding! Build something amazing.</p>
+        <p class="footer-text">Document Manager for Obsidian • Developer Documentation</p>
+    </footer>
+</body>
+</html>

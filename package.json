@@ -1,0 +1,17 @@
+{
+	"name": "document-manager",
+	"version": "1.0.0",
+	"description": "Document management system for Obsidian",
+	"main": "main.js",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
+	},
+	"keywords": ["obsidian", "documents", "manager", "thumbnails"],
+	"devDependencies": {
+		"@types/node": "^18.0.0",
+		"esbuild": "^0.17.0",
+		"obsidian": "latest",
+		"typescript": "^5.0.0"
+	}
+}

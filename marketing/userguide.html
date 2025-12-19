@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Guide - Document Manager for Obsidian</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #7c3aed;
+            --primary-dark: #6d28d9;
+            --secondary: #06b6d4;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --bg-soft: #1e293b;
+            --bg-muted: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #475569;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--bg));
+            border-bottom: 1px solid var(--bg-muted);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .intro {
+            background: var(--bg-soft);
+            border-left: 4px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .intro p {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Table of Contents */
+        .toc {
+            background: var(--bg-soft);
+            border-radius: 0.75rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .toc h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .toc a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            transition: all 0.3s;
+            display: block;
+        }
+
+        .toc a:hover {
+            color: var(--primary);
+            background: var(--bg-muted);
+        }
+
+        /* Section Styles */
+        .section {
+            margin-bottom: 3rem;
+        }
+
+        .section h2 {
+            color: var(--primary);
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--bg-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section h3 {
+            color: var(--secondary);
+            font-size: 1.25rem;
+            margin: 1.5rem 0 1rem;
+        }
+
+        .section h4 {
+            color: var(--accent);
+            font-size: 1.1rem;
+            margin: 1rem 0 0.75rem;
+        }
+
+        .section p {
+            color: var(--text);
+            margin-bottom: 1rem;
+        }
+
+        /* File Types Grid */
+        .file-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .file-type-card {
+            background: var(--bg-soft);
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            text-align: center;
+            border: 1px solid var(--bg-muted);
+        }
+
+        .file-type-card .icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-type-card .name {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .file-type-card .ext {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* View Mode Cards */
+        .view-modes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .view-mode-card {
+            background: var(--bg-soft);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            border: 1px solid var(--bg-muted);
+        }
+
+        .view-mode-card h4 {
+            color: var(--secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .view-mode-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .view-mode-card .best-for {
+            background: var(--bg-muted);
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.85rem;
+        }
+
+        .view-mode-card .best-for strong {
+            color: var(--accent);
+        }
+
+        /* Code Blocks */
+        .code-block {
+            background: #1a1a2e;
+            border: 1px solid var(--bg-muted);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .code-header {
+            background: var(--bg-muted);
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-header .lang {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .code-block pre {
+            padding: 1rem;
+            overflow-x: auto;
+        }
+
+        .code-block code {
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--text);
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            background: var(--bg-soft);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .data-table th {
+            background: var(--bg-muted);
+            color: var(--primary);
+            text-align: left;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--bg-muted);
+            color: var(--text);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table code {
+            background: var(--bg);
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.85rem;
+            color: var(--secondary);
+        }
+
+        /* Info/Warning Boxes */
+        .info-box {
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid var(--secondary);
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .info-box h4 {
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .tip-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .tip-box h4 {
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .warning-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .warning-box h4 {
+            color: var(--danger);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Lists */
+        .section ul, .section ol {
+            margin: 1rem 0 1rem 1.5rem;
+            color: var(--text);
+        }
+
+        .section li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Filter Section */
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .filter-card {
+            background: var(--bg-soft);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            border: 1px solid var(--bg-muted);
+        }
+
+        .filter-card h4 {
+            color: var(--secondary);
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .filter-card ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .filter-card li {
+            padding: 0.25rem 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Settings Table */
+        .settings-group {
+            margin-bottom: 2rem;
+        }
+
+        .settings-group h3 {
+            margin-bottom: 1rem;
+        }
+
+        /* Steps */
+        .steps {
+            counter-reset: step;
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+        }
+
+        .steps li {
+            counter-increment: step;
+            position: relative;
+            padding-left: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .steps li::before {
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 2rem;
+            height: 2rem;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        /* Keyboard shortcuts */
+        kbd {
+            background: var(--bg-muted);
+            border: 1px solid var(--border);
+            border-radius: 0.25rem;
+            padding: 0.2rem 0.5rem;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        /* Troubleshooting */
+        .troubleshoot-item {
+            background: var(--bg-soft);
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--danger);
+        }
+
+        .troubleshoot-item h4 {
+            color: var(--danger);
+            margin-bottom: 0.75rem;
+        }
+
+        .troubleshoot-item .solution {
+            background: var(--bg-muted);
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            margin-top: 0.5rem;
+        }
+
+        .troubleshoot-item .solution h5 {
+            color: var(--success);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-soft);
+            border-top: 1px solid var(--bg-muted);
+            padding: 2rem;
+            margin-top: 3rem;
+            text-align: center;
+        }
+
+        .footer-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .footer-text a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .toc-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .file-types {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .view-modes {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>📚 Document Manager - User Guide</h1>
+            <a href="index.html" class="back-link">← Back to Main Page</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="intro">
+            <p>Your complete guide to organizing and browsing documents in Obsidian</p>
+        </div>
+
+        <!-- Table of Contents -->
+        <nav class="toc">
+            <h2>📑 Table of Contents</h2>
+            <div class="toc-grid">
+                <a href="#what-is">🎯 What is Document Manager?</a>
+                <a href="#getting-started">🚀 Getting Started</a>
+                <a href="#view-modes">🖼️ View Modes</a>
+                <a href="#frontmatter">🏷️ Document Properties</a>
+                <a href="#covers">🖼️ Cover Images</a>
+                <a href="#filtering">🔍 Filtering Documents</a>
+                <a href="#sorting">📊 Sorting</a>
+                <a href="#context-menu">🖱️ Context Menu</a>
+                <a href="#settings">⚙️ Settings</a>
+                <a href="#customizing">🎨 Customizing</a>
+                <a href="#shortcuts">⌨️ Shortcuts</a>
+                <a href="#troubleshooting">❓ Troubleshooting</a>
+            </div>
+        </nav>
+
+        <!-- What is Document Manager -->
+        <section id="what-is" class="section">
+            <h2>🎯 What is Document Manager?</h2>
+            <p>Document Manager transforms Obsidian into a powerful document library. Browse your files visually with thumbnails, filter by metadata, and organize with tags, categories, and ratings—all without leaving Obsidian.</p>
+
+            <h3>Supported File Types</h3>
+            <div class="file-types">
+                <div class="file-type-card">
+                    <div class="icon">📝</div>
+                    <div class="name">Markdown</div>
+                    <div class="ext">.md</div>
+                </div>
+                <div class="file-type-card">
+                    <div class="icon">📕</div>
+                    <div class="name">PDF</div>
+                    <div class="ext">.pdf</div>
+                </div>
+                <div class="file-type-card">
+                    <div class="icon">📖</div>
+                    <div class="name">EPUB</div>
+                    <div class="ext">.epub</div>
+                </div>
+                <div class="file-type-card">
+                    <div class="icon">🖼️</div>
+                    <div class="name">Images</div>
+                    <div class="ext">.png, .jpg, .gif, .webp, .svg</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Getting Started -->
+        <section id="getting-started" class="section">
+            <h2>🚀 Getting Started</h2>
+
+            <h3>Opening Document Manager</h3>
+            
+            <div class="info-box">
+                <h4>Option 1: Ribbon Icon</h4>
+                <p>Click the 📚 library icon in the left ribbon</p>
+            </div>
+
+            <div class="info-box">
+                <h4>Option 2: Command Palette</h4>
+                <ol class="steps">
+                    <li>Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>P</kbd></li>
+                    <li>Type "Document Manager"</li>
+                    <li>Select "Open Document Manager"</li>
+                </ol>
+            </div>
+
+            <div class="info-box">
+                <h4>Option 3: Custom Hotkey</h4>
+                <p>Configure in Settings → Hotkeys → Search "Document Manager"</p>
+            </div>
+        </section>
+
+        <!-- View Modes -->
+        <section id="view-modes" class="section">
+            <h2>🖼️ View Modes</h2>
+            <p>Document Manager offers three ways to view your documents:</p>
+
+            <div class="view-modes">
+                <div class="view-mode-card">
+                    <h4>🔲 Grid View (Default)</h4>
+                    <p>Visual card layout with thumbnails—perfect for browsing covers and visual content.</p>
+                    <div class="best-for"><strong>Best for:</strong> Visual browsing, book collections, image galleries</div>
+                </div>
+                <div class="view-mode-card">
+                    <h4>☰ List View</h4>
+                    <p>Compact list with metadata columns—efficient for scanning many files quickly.</p>
+                    <div class="best-for"><strong>Best for:</strong> Quick scanning, large collections, metadata comparison</div>
+                </div>
+                <div class="view-mode-card">
+                    <h4>📊 Table View</h4>
+                    <p>Spreadsheet-style data view with sortable columns for detailed analysis.</p>
+                    <div class="best-for"><strong>Best for:</strong> Data management, exports, detailed comparison</div>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <h4>💡 Switching Views</h4>
+                <p>Use the toolbar buttons at the top: 🔲 Grid | ☰ List | 📊 Table</p>
+            </div>
+        </section>
+
+        <!-- Document Properties -->
+        <section id="frontmatter" class="section">
+            <h2>🏷️ Document Properties (Frontmatter)</h2>
+            <p>Add metadata to your markdown files using YAML frontmatter:</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">YAML</span>
+                    <span>Frontmatter Example</span>
+                </div>
+<pre><code>---
+title: My Document Title
+cover: covers/my-book-cover.png
+category: Books
+status: Published
+rating: 5
+author: John Smith
+description: A brief summary of this document.
+tags:
+  - fiction
+  - adventure
+  - favorite
+---
+
+# Document Content Starts Here...</code></pre>
+            </div>
+
+            <h3>Property Reference</h3>
+            <table class="data-table">
+                <tr>
+                    <th>Property</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Example</th>
+                </tr>
+                <tr>
+                    <td><code>title</code></td>
+                    <td>text</td>
+                    <td>Display title (overrides filename)</td>
+                    <td>My Book</td>
+                </tr>
+                <tr>
+                    <td><code>cover</code></td>
+                    <td>path</td>
+                    <td>Path to cover image</td>
+                    <td>covers/book.png</td>
+                </tr>
+                <tr>
+                    <td><code>category</code></td>
+                    <td>text</td>
+                    <td>Document category</td>
+                    <td>Books</td>
+                </tr>
+                <tr>
+                    <td><code>status</code></td>
+                    <td>text</td>
+                    <td>Workflow status</td>
+                    <td>Draft, Published</td>
+                </tr>
+                <tr>
+                    <td><code>rating</code></td>
+                    <td>number</td>
+                    <td>1-5 star rating</td>
+                    <td>5</td>
+                </tr>
+                <tr>
+                    <td><code>author</code></td>
+                    <td>text</td>
+                    <td>Document author</td>
+                    <td>Jane Doe</td>
+                </tr>
+                <tr>
+                    <td><code>description</code></td>
+                    <td>text</td>
+                    <td>Brief summary</td>
+                    <td>A guide to...</td>
+                </tr>
+                <tr>
+                    <td><code>tags</code></td>
+                    <td>list</td>
+                    <td>Tags for filtering</td>
+                    <td>- fiction</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- Cover Images -->
+        <section id="covers" class="section">
+            <h2>🖼️ Cover Images & Thumbnails</h2>
+
+            <h3>Auto-Generated Thumbnails</h3>
+            <p>Document Manager automatically creates thumbnails:</p>
+            <ul>
+                <li><strong>Markdown:</strong> First image found in the document</li>
+                <li><strong>Images:</strong> The image itself (scaled)</li>
+                <li><strong>PDF/EPUB:</strong> Type icon placeholder (or custom cover)</li>
+            </ul>
+
+            <h3>Custom Cover Images</h3>
+            
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">YAML</span>
+                    <span>Method 1: Simple Path</span>
+                </div>
+<pre><code>---
+cover: covers/my-cover.png
+---</code></pre>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">YAML</span>
+                    <span>Method 2: Relative Path</span>
+                </div>
+<pre><code>---
+cover: ./images/cover.jpg
+---</code></pre>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">YAML</span>
+                    <span>Method 3: Absolute Vault Path</span>
+                </div>
+<pre><code>---
+cover: Library/Covers/book-cover.png
+---</code></pre>
+            </div>
+
+            <div class="tip-box">
+                <h4>💡 Setting Up a Covers Folder</h4>
+                <ol>
+                    <li>Create a folder called <code>Covers</code> in your vault root</li>
+                    <li>Add your cover images there</li>
+                    <li>Reference by filename: <code>cover: my-cover.png</code></li>
+                    <li>Document Manager will search the Covers folder automatically</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Filtering -->
+        <section id="filtering" class="section">
+            <h2>🔍 Filtering Documents</h2>
+            <p>The sidebar provides powerful filtering options:</p>
+
+            <div class="filter-grid">
+                <div class="filter-card">
+                    <h4>🔎 Search</h4>
+                    <ul>
+                        <li>Title</li>
+                        <li>Description</li>
+                        <li>Author</li>
+                        <li>Tags</li>
+                    </ul>
+                </div>
+                <div class="filter-card">
+                    <h4>📁 By Type</h4>
+                    <ul>
+                        <li>📝 Markdown</li>
+                        <li>📕 PDF</li>
+                        <li>📖 EPUB</li>
+                        <li>🖼️ Image</li>
+                    </ul>
+                </div>
+                <div class="filter-card">
+                    <h4>📂 By Category</h4>
+                    <ul>
+                        <li>Documents</li>
+                        <li>Books</li>
+                        <li>Articles</li>
+                        <li>Notes</li>
+                    </ul>
+                </div>
+                <div class="filter-card">
+                    <h4>📋 By Status</h4>
+                    <ul>
+                        <li>Draft</li>
+                        <li>In Progress</li>
+                        <li>Review</li>
+                        <li>Published</li>
+                    </ul>
+                </div>
+                <div class="filter-card">
+                    <h4>🏷️ By Tags</h4>
+                    <p>Click tags to toggle them on/off. Multiple tags use AND logic.</p>
+                </div>
+                <div class="filter-card">
+                    <h4>⭐ By Rating</h4>
+                    <ul>
+                        <li>⭐⭐⭐⭐⭐ (5 stars)</li>
+                        <li>⭐⭐⭐⭐ (4 stars)</li>
+                        <li>⭐⭐⭐ (3 stars)</li>
+                        <li>⭐⭐ (2 stars)</li>
+                        <li>⭐ (1 star)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4>🧹 Clearing Filters</h4>
+                <p>Click "Clear All Filters" at the bottom of the sidebar to reset all filters.</p>
+            </div>
+        </section>
+
+        <!-- Sorting -->
+        <section id="sorting" class="section">
+            <h2>📊 Sorting Documents</h2>
+
+            <table class="data-table">
+                <tr>
+                    <th>Sort Option</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>Title</td>
+                    <td>Alphabetical A-Z or Z-A</td>
+                </tr>
+                <tr>
+                    <td>Modified</td>
+                    <td>Most/least recently modified</td>
+                </tr>
+                <tr>
+                    <td>Created</td>
+                    <td>Most/least recently created</td>
+                </tr>
+                <tr>
+                    <td>Type</td>
+                    <td>Group by file type</td>
+                </tr>
+                <tr>
+                    <td>Category</td>
+                    <td>Group by category</td>
+                </tr>
+                <tr>
+                    <td>Rating</td>
+                    <td>Highest/lowest rated first</td>
+                </tr>
+            </table>
+
+            <div class="tip-box">
+                <h4>💡 Sort Direction</h4>
+                <p>Click the ↑/↓ button in the toolbar to toggle ascending/descending order.</p>
+            </div>
+        </section>
+
+        <!-- Context Menu -->
+        <section id="context-menu" class="section">
+            <h2>🖱️ Context Menu Actions</h2>
+            <p>Right-click any document to access these actions:</p>
+
+            <table class="data-table">
+                <tr>
+                    <th>Action</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><strong>Open</strong></td>
+                    <td>Open document in current tab</td>
+                </tr>
+                <tr>
+                    <td><strong>Open in New Tab</strong></td>
+                    <td>Open document in new tab</td>
+                </tr>
+                <tr>
+                    <td><strong>Edit Properties</strong></td>
+                    <td>Edit frontmatter metadata</td>
+                </tr>
+                <tr>
+                    <td><strong>Set Cover Image</strong></td>
+                    <td>Choose a cover image</td>
+                </tr>
+                <tr>
+                    <td><strong>Set Rating</strong></td>
+                    <td>Quick rating selector (1-5 stars)</td>
+                </tr>
+                <tr>
+                    <td><strong>Copy Path</strong></td>
+                    <td>Copy file path to clipboard</td>
+                </tr>
+                <tr>
+                    <td><strong>Reveal in Explorer</strong></td>
+                    <td>Show file in system file manager</td>
+                </tr>
+                <tr>
+                    <td><strong>Delete</strong></td>
+                    <td>Move to trash</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- Settings -->
+        <section id="settings" class="section">
+            <h2>⚙️ Settings</h2>
+            <p>Access settings: <strong>Settings → Community Plugins → Document Manager</strong></p>
+
+            <div class="settings-group">
+                <h3>Display Settings</h3>
+                <table class="data-table">
+                    <tr>
+                        <th>Setting</th>
+                        <th>Description</th>
+                        <th>Default</th>
+                    </tr>
+                    <tr>
+                        <td>Default View</td>
+                        <td>Grid, List, or Table</td>
+                        <td>Grid</td>
+                    </tr>
+                    <tr>
+                        <td>Thumbnail Size</td>
+                        <td>Card size in pixels</td>
+                        <td>180</td>
+                    </tr>
+                    <tr>
+                        <td>Grid Columns</td>
+                        <td>Number of columns</td>
+                        <td>4</td>
+                    </tr>
+                    <tr>
+                        <td>Show Extension</td>
+                        <td>Display file extensions</td>
+                        <td>Off</td>
+                    </tr>
+                    <tr>
+                        <td>Show Word Count</td>
+                        <td>Show word count for markdown</td>
+                        <td>On</td>
+                    </tr>
+                    <tr>
+                        <td>Show Date</td>
+                        <td>Display modified date</td>
+                        <td>On</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="settings-group">
+                <h3>Behavior Settings</h3>
+                <table class="data-table">
+                    <tr>
+                        <th>Setting</th>
+                        <th>Description</th>
+                        <th>Default</th>
+                    </tr>
+                    <tr>
+                        <td>Auto-generate Thumbnails</td>
+                        <td>Extract thumbnails automatically</td>
+                        <td>On</td>
+                    </tr>
+                    <tr>
+                        <td>Index on Startup</td>
+                        <td>Scan documents when Obsidian starts</td>
+                        <td>On</td>
+                    </tr>
+                    <tr>
+                        <td>Open in New Tab</td>
+                        <td>Open documents in new tab</td>
+                        <td>Off</td>
+                    </tr>
+                    <tr>
+                        <td>Default Sort</td>
+                        <td>Initial sorting option</td>
+                        <td>Modified</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="settings-group">
+                <h3>Folder Settings</h3>
+                <table class="data-table">
+                    <tr>
+                        <th>Setting</th>
+                        <th>Description</th>
+                        <th>Default</th>
+                    </tr>
+                    <tr>
+                        <td>Include Folders</td>
+                        <td>Only show these folders (empty = all)</td>
+                        <td>Empty</td>
+                    </tr>
+                    <tr>
+                        <td>Exclude Folders</td>
+                        <td>Hide these folders</td>
+                        <td>.obsidian, node_modules, .git, .trash</td>
+                    </tr>
+                    <tr>
+                        <td>Cover Folder</td>
+                        <td>Default folder for covers</td>
+                        <td>Covers</td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- Customizing -->
+        <section id="customizing" class="section">
+            <h2>🎨 Customizing Your Library</h2>
+
+            <h3>Creating a Book Library</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">YAML</span>
+                    <span>Book Template</span>
+                </div>
+<pre><code>---
+category: Books
+status: Reading
+rating: 4
+author: Author Name
+cover: covers/book-title.jpg
+description: Brief book summary
+tags:
+  - fiction
+  - favorite
+---</code></pre>
+            </div>
+
+            <h3>Creating a Research Library</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="lang">YAML</span>
+                    <span>Research Template</span>
+                </div>
+<pre><code>---
+category: Research
+status: Review
+author: Research Team
+description: Study on topic X
+tags:
+  - research
+  - 2024
+  - topic-x
+---</code></pre>
+            </div>
+
+            <div class="tip-box">
+                <h4>💡 Organization Tips</h4>
+                <ul>
+                    <li><strong>Consistent frontmatter:</strong> Use templates for consistent metadata</li>
+                    <li><strong>Dedicated covers folder:</strong> Keep cover images organized</li>
+                    <li><strong>Tags for details:</strong> Use tags for fine-grained categorization</li>
+                    <li><strong>Categories for groups:</strong> Use categories for broad groupings</li>
+                    <li><strong>Descriptions:</strong> Add descriptions for better search results</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Keyboard Shortcuts -->
+        <section id="shortcuts" class="section">
+            <h2>⌨️ Keyboard Shortcuts & Commands</h2>
+
+            <h3>Commands (via Command Palette)</h3>
+            <table class="data-table">
+                <tr>
+                    <th>Command</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>Open Document Manager</td>
+                    <td>Open the document browser</td>
+                </tr>
+                <tr>
+                    <td>Reindex all documents</td>
+                    <td>Force refresh of document index</td>
+                </tr>
+                <tr>
+                    <td>Clear thumbnail cache</td>
+                    <td>Clear cached thumbnails</td>
+                </tr>
+            </table>
+
+            <h3>Navigation</h3>
+            <table class="data-table">
+                <tr>
+                    <th>Action</th>
+                    <th>Shortcut</th>
+                </tr>
+                <tr>
+                    <td>Navigate documents</td>
+                    <td>Arrow keys</td>
+                </tr>
+                <tr>
+                    <td>Open document</td>
+                    <td><kbd>Enter</kbd> or double-click</td>
+                </tr>
+                <tr>
+                    <td>Focus search</td>
+                    <td>Click search box or <kbd>Tab</kbd> to sidebar</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- Troubleshooting -->
+        <section id="troubleshooting" class="section">
+            <h2>❓ Troubleshooting</h2>
+
+            <div class="troubleshoot-item">
+                <h4>Documents Not Appearing</h4>
+                <div class="solution">
+                    <h5>✓ Solutions:</h5>
+                    <ol>
+                        <li>Check if folder is in "Exclude Folders" list</li>
+                        <li>Verify file type is supported</li>
+                        <li>Click refresh button or run "Reindex all documents"</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="troubleshoot-item">
+                <h4>Thumbnails Not Loading</h4>
+                <div class="solution">
+                    <h5>✓ Solutions:</h5>
+                    <ol>
+                        <li>Check if "Auto-generate Thumbnails" is enabled</li>
+                        <li>Verify image paths in frontmatter are correct</li>
+                        <li>Run "Clear thumbnail cache" then refresh</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="troubleshoot-item">
+                <h4>Cover Image Not Showing</h4>
+                <div class="solution">
+                    <h5>✓ Solutions:</h5>
+                    <ol>
+                        <li>Verify the cover path is correct</li>
+                        <li>Check if image file exists</li>
+                        <li>Try absolute path: <code>cover: Covers/image.png</code></li>
+                        <li>Ensure image is in supported format</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="troubleshoot-item">
+                <h4>Slow Performance</h4>
+                <div class="solution">
+                    <h5>✓ Solutions:</h5>
+                    <ol>
+                        <li>Disable "Index on Startup"</li>
+                        <li>Use folder filters to limit scope</li>
+                        <li>Reduce grid columns on slower devices</li>
+                        <li>Clear thumbnail cache</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p class="footer-text">📚 Document Manager for Obsidian • <a href="index.html">Back to Home</a></p>
+    </footer>
+</body>
+</html>

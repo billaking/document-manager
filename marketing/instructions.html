@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Installation Instructions - Document Manager for Obsidian</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #7c3aed;
+            --primary-dark: #6d28d9;
+            --secondary: #06b6d4;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --bg: #0f172a;
+            --bg-soft: #1e293b;
+            --bg-muted: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--bg));
+            border-bottom: 1px solid var(--bg-muted);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Requirements Box */
+        .requirements {
+            background: linear-gradient(135deg, var(--bg-soft), var(--bg));
+            border: 1px solid var(--bg-muted);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .requirements h2 {
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .req-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .req-item {
+            background: var(--bg);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border-left: 3px solid var(--primary);
+        }
+
+        .req-item strong {
+            color: var(--primary);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .req-item span {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Installation Methods */
+        .method-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .method-tab {
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-soft);
+            border: 1px solid var(--bg-muted);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            color: var(--text);
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .method-tab:hover {
+            background: var(--bg-muted);
+        }
+
+        .method-tab.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .method-tab .badge {
+            font-size: 0.7rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 1rem;
+            margin-left: 0.5rem;
+            background: var(--success);
+            color: white;
+        }
+
+        /* Method Content */
+        .method-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .method-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Step Cards */
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .step {
+            background: var(--bg-soft);
+            border-radius: 0.5rem;
+            border: 1px solid var(--bg-muted);
+            overflow: hidden;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            background: var(--bg-muted);
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .step-title {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .step-content {
+            padding: 1.25rem 1.5rem;
+        }
+
+        .step-content p {
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .step-content ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .step-content li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--text);
+        }
+
+        .step-content li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--secondary);
+        }
+
+        /* Code Blocks */
+        .code-block {
+            background: #1a1a2e;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+            overflow: hidden;
+            border: 1px solid var(--bg-muted);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background: var(--bg-muted);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .copy-btn {
+            padding: 0.25rem 0.75rem;
+            background: var(--primary);
+            border: none;
+            border-radius: 0.25rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        pre {
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        code {
+            color: var(--secondary);
+        }
+
+        .comment { color: #6b7280; }
+        .path { color: var(--accent); }
+
+        /* File Structure */
+        .file-tree {
+            background: #1a1a2e;
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.85rem;
+            line-height: 1.8;
+            border: 1px solid var(--bg-muted);
+        }
+
+        .file-tree .folder {
+            color: var(--accent);
+        }
+
+        .file-tree .file {
+            color: var(--secondary);
+        }
+
+        .file-tree .required {
+            color: var(--success);
+        }
+
+        .file-tree .optional {
+            color: var(--text-muted);
+        }
+
+        /* Info/Warning Boxes */
+        .info-box {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid var(--info);
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .info-box h4 {
+            color: var(--info);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .warning-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .warning-box h4 {
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .success-box {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .success-box h4 {
+            color: var(--success);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Section Headers */
+        h2 {
+            color: var(--primary);
+            margin: 2.5rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--bg-muted);
+        }
+
+        h3 {
+            color: var(--secondary);
+            margin: 1.5rem 0 1rem;
+        }
+
+        /* Troubleshooting */
+        .troubleshoot-item {
+            background: var(--bg-soft);
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            border: 1px solid var(--bg-muted);
+        }
+
+        .troubleshoot-header {
+            padding: 1rem 1.5rem;
+            background: var(--bg-muted);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .troubleshoot-header h4 {
+            color: var(--danger);
+            font-size: 0.95rem;
+        }
+
+        .troubleshoot-header span {
+            color: var(--text-muted);
+            transition: transform 0.3s;
+        }
+
+        .troubleshoot-content {
+            padding: 1.25rem 1.5rem;
+            display: none;
+        }
+
+        .troubleshoot-item.open .troubleshoot-content {
+            display: block;
+        }
+
+        .troubleshoot-item.open .troubleshoot-header span {
+            transform: rotate(180deg);
+        }
+
+        .solution-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .solution-list li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .solution-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success);
+        }
+
+        /* Quick Start Checklist */
+        .checklist {
+            background: var(--bg-soft);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .checklist h3 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--bg-muted);
+        }
+
+        .check-item:last-child {
+            border-bottom: none;
+        }
+
+        .check-item input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--success);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-soft);
+            border-top: 1px solid var(--bg-muted);
+            padding: 2rem;
+            margin-top: 3rem;
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .req-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .method-tabs {
+                flex-direction: column;
+            }
+
+            .method-tab {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>📦 Installation Instructions</h1>
+            <a href="index.html" class="back-link">← Back to Main Page</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Requirements -->
+        <div class="requirements">
+            <h2>📋 Requirements</h2>
+            <div class="req-grid">
+                <div class="req-item">
+                    <strong>Obsidian</strong>
+                    <span>Version 1.0.0 or higher</span>
+                </div>
+                <div class="req-item">
+                    <strong>Operating System</strong>
+                    <span>Windows, macOS, Linux, iOS, Android</span>
+                </div>
+                <div class="req-item">
+                    <strong>Storage</strong>
+                    <span>~1 MB + thumbnail cache</span>
+                </div>
+                <div class="req-item">
+                    <strong>Recommended</strong>
+                    <span>Obsidian 1.4.0+ for best compatibility</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Installation Methods -->
+        <h2>📥 Installation Methods</h2>
+        
+        <div class="method-tabs">
+            <button class="method-tab active" data-method="community">
+                🏪 Community Plugins <span class="badge">Recommended</span>
+            </button>
+            <button class="method-tab" data-method="manual">
+                📁 Manual Installation
+            </button>
+            <button class="method-tab" data-method="brat">
+                🧪 BRAT (Beta)
+            </button>
+        </div>
+
+        <!-- Method 1: Community Plugins -->
+        <div class="method-content active" id="community">
+            <div class="info-box">
+                <h4>ℹ️ Easiest Method</h4>
+                <p>This is the recommended installation method for most users. Updates are handled automatically.</p>
+            </div>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">1</span>
+                        <span class="step-title">Open Obsidian Settings</span>
+                    </div>
+                    <div class="step-content">
+                        <ul>
+                            <li>Click the gear icon ⚙️ in the lower-left corner</li>
+                            <li>Or press <code>Ctrl/Cmd + ,</code></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">2</span>
+                        <span class="step-title">Navigate to Community Plugins</span>
+                    </div>
+                    <div class="step-content">
+                        <ul>
+                            <li>Click "Community plugins" in the left sidebar</li>
+                            <li>If prompted, click "Turn on community plugins"</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">3</span>
+                        <span class="step-title">Browse & Search</span>
+                    </div>
+                    <div class="step-content">
+                        <ul>
+                            <li>Click the "Browse" button</li>
+                            <li>Search for <strong>"Document Manager"</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">4</span>
+                        <span class="step-title">Install & Enable</span>
+                    </div>
+                    <div class="step-content">
+                        <ul>
+                            <li>Click on "Document Manager" in the search results</li>
+                            <li>Click the <strong>"Install"</strong> button</li>
+                            <li>Return to Community plugins and toggle to <strong>enable</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">5</span>
+                        <span class="step-title">Verify Installation</span>
+                    </div>
+                    <div class="step-content">
+                        <ul>
+                            <li>Look for the 📚 icon in the left ribbon</li>
+                            <li>Or press <code>Ctrl/Cmd + P</code> and search "Document Manager"</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="success-box">
+                <h4>✅ You're Done!</h4>
+                <p>Click the 📚 ribbon icon to start browsing your documents.</p>
+            </div>
+        </div>
+
+        <!-- Method 2: Manual Installation -->
+        <div class="method-content" id="manual">
+            <div class="warning-box">
+                <h4>⚠️ For Advanced Users</h4>
+                <p>Manual installation requires downloading files and placing them in the correct location.</p>
+            </div>
+
+            <h3>Required Files</h3>
+            <p>Download these three files from the latest release:</p>
+            <div class="file-tree">
+                <span class="required">main.js</span> — Plugin code (required)<br>
+                <span class="required">manifest.json</span> — Plugin metadata (required)<br>
+                <span class="required">styles.css</span> — Styles (required)
+            </div>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">1</span>
+                        <span class="step-title">Locate Your Vault</span>
+                    </div>
+                    <div class="step-content">
+                        <p>Find your Obsidian vault folder on your computer. This is the folder containing your notes.</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">2</span>
+                        <span class="step-title">Create Plugin Folder</span>
+                    </div>
+                    <div class="step-content">
+                        <p>Navigate to or create this folder structure:</p>
+                        <div class="file-tree">
+<span class="folder">YourVault/</span>
+└── <span class="folder">.obsidian/</span>
+    └── <span class="folder">plugins/</span>
+        └── <span class="folder">document-manager/</span> ← Create this
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">3</span>
+                        <span class="step-title">Copy Files</span>
+                    </div>
+                    <div class="step-content">
+                        <p>Copy the downloaded files into the <code>document-manager</code> folder:</p>
+                        <div class="file-tree">
+<span class="folder">document-manager/</span>
+├── <span class="file">main.js</span>
+├── <span class="file">manifest.json</span>
+└── <span class="file">styles.css</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">4</span>
+                        <span class="step-title">Restart & Enable</span>
+                    </div>
+                    <div class="step-content">
+                        <ul>
+                            <li>Close Obsidian completely</li>
+                            <li>Reopen Obsidian</li>
+                            <li>Go to Settings → Community plugins</li>
+                            <li>Find "Document Manager" and toggle to enable</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Terminal Commands</h3>
+            <div class="code-block">
+                <div class="code-header">
+                    <span>macOS / Linux</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+<pre><span class="comment"># Navigate to plugins folder</span>
+<code>cd "path/to/your/vault/.obsidian/plugins"</code>
+
+<span class="comment"># Create plugin directory</span>
+<code>mkdir -p document-manager</code>
+
+<span class="comment"># Copy files</span>
+<code>cp ~/Downloads/main.js document-manager/</code>
+<code>cp ~/Downloads/manifest.json document-manager/</code>
+<code>cp ~/Downloads/styles.css document-manager/</code></pre>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span>Windows PowerShell</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+<pre><span class="comment"># Navigate to plugins folder</span>
+<code>cd "C:\path\to\your\vault\.obsidian\plugins"</code>
+
+<span class="comment"># Create plugin directory</span>
+<code>mkdir document-manager</code>
+
+<span class="comment"># Copy files</span>
+<code>copy "$env:USERPROFILE\Downloads\main.js" document-manager\</code>
+<code>copy "$env:USERPROFILE\Downloads\manifest.json" document-manager\</code>
+<code>copy "$env:USERPROFILE\Downloads\styles.css" document-manager\</code></pre>
+            </div>
+        </div>
+
+        <!-- Method 3: BRAT -->
+        <div class="method-content" id="brat">
+            <div class="info-box">
+                <h4>🧪 Beta Testing</h4>
+                <p>Use BRAT to install beta versions or unreleased features from GitHub.</p>
+            </div>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">1</span>
+                        <span class="step-title">Install BRAT Plugin</span>
+                    </div>
+                    <div class="step-content">
+                        <p>First, install the "BRAT" plugin from Community plugins.</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">2</span>
+                        <span class="step-title">Open BRAT Settings</span>
+                    </div>
+                    <div class="step-content">
+                        <ul>
+                            <li>Go to Settings → Community plugins → BRAT → Options</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">3</span>
+                        <span class="step-title">Add Beta Plugin</span>
+                    </div>
+                    <div class="step-content">
+                        <p>Click "Add Beta plugin" and enter:</p>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span>GitHub Repository URL</span>
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            </div>
+<pre><code>https://github.com/billaking/document-manager</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">4</span>
+                        <span class="step-title">Enable Plugin</span>
+                    </div>
+                    <div class="step-content">
+                        <p>Enable Document Manager in Community plugins after BRAT downloads it.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- First Launch -->
+        <h2>🚀 First Launch</h2>
+        
+        <div class="checklist">
+            <h3>Quick Start Checklist</h3>
+            <div class="check-item">
+                <input type="checkbox" id="check1">
+                <label for="check1">Open Document Manager (📚 ribbon icon)</label>
+            </div>
+            <div class="check-item">
+                <input type="checkbox" id="check2">
+                <label for="check2">Wait for initial indexing to complete</label>
+            </div>
+            <div class="check-item">
+                <input type="checkbox" id="check3">
+                <label for="check3">Configure settings (Settings → Document Manager)</label>
+            </div>
+            <div class="check-item">
+                <input type="checkbox" id="check4">
+                <label for="check4">Set up categories to match your needs</label>
+            </div>
+            <div class="check-item">
+                <input type="checkbox" id="check5">
+                <label for="check5">Create a "Covers" folder for cover images (optional)</label>
+            </div>
+            <div class="check-item">
+                <input type="checkbox" id="check6">
+                <label for="check6">Add frontmatter metadata to important documents</label>
+            </div>
+        </div>
+
+        <!-- Updating -->
+        <h2>🔄 Updating the Plugin</h2>
+        
+        <div class="steps">
+            <div class="step">
+                <div class="step-header">
+                    <span class="step-number">1</span>
+                    <span class="step-title">Community Plugin Updates</span>
+                </div>
+                <div class="step-content">
+                    <ul>
+                        <li>Open Settings → Community plugins</li>
+                        <li>Click "Check for updates"</li>
+                        <li>Update Document Manager if available</li>
+                        <li>Restart Obsidian (recommended)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Uninstalling -->
+        <h2>🗑️ Uninstalling</h2>
+        
+        <div class="steps">
+            <div class="step">
+                <div class="step-header">
+                    <span class="step-number">1</span>
+                    <span class="step-title">Through Obsidian</span>
+                </div>
+                <div class="step-content">
+                    <ul>
+                        <li>Open Settings → Community plugins</li>
+                        <li>Find "Document Manager"</li>
+                        <li>Click the ❌ or trash icon</li>
+                        <li>Restart Obsidian</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Troubleshooting -->
+        <h2>❓ Troubleshooting</h2>
+
+        <div class="troubleshoot-item">
+            <div class="troubleshoot-header" onclick="toggleTroubleshoot(this)">
+                <h4>Plugin Not Appearing</h4>
+                <span>▼</span>
+            </div>
+            <div class="troubleshoot-content">
+                <p><strong>Symptom:</strong> Document Manager doesn't show after manual install.</p>
+                <ul class="solution-list">
+                    <li>Ensure files are in the correct folder structure</li>
+                    <li>Check that manifest.json exists</li>
+                    <li>Verify file permissions aren't restricted</li>
+                    <li>Completely restart Obsidian (not just reload)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="troubleshoot-item">
+            <div class="troubleshoot-header" onclick="toggleTroubleshoot(this)">
+                <h4>"Plugin Failed to Load" Error</h4>
+                <span>▼</span>
+            </div>
+            <div class="troubleshoot-content">
+                <p><strong>Symptom:</strong> Error message when enabling the plugin.</p>
+                <ul class="solution-list">
+                    <li>Re-download all three files</li>
+                    <li>Ensure no file corruption during download</li>
+                    <li>Check Obsidian version meets requirements (1.0.0+)</li>
+                    <li>Check Developer Console (Ctrl+Shift+I) for errors</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="troubleshoot-item">
+            <div class="troubleshoot-header" onclick="toggleTroubleshoot(this)">
+                <h4>Ribbon Icon Missing</h4>
+                <span>▼</span>
+            </div>
+            <div class="troubleshoot-content">
+                <p><strong>Symptom:</strong> The 📚 icon doesn't appear in the ribbon.</p>
+                <ul class="solution-list">
+                    <li>Right-click the ribbon → check "Document Manager"</li>
+                    <li>Restart Obsidian</li>
+                    <li>Disable and re-enable the plugin</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="troubleshoot-item">
+            <div class="troubleshoot-header" onclick="toggleTroubleshoot(this)">
+                <h4>Mobile Installation Issues</h4>
+                <span>▼</span>
+            </div>
+            <div class="troubleshoot-content">
+                <p><strong>iOS:</strong></p>
+                <ul class="solution-list">
+                    <li>Use iCloud or file manager to access vault</li>
+                    <li>Navigate to .obsidian/plugins/</li>
+                    <li>Create folder and copy files</li>
+                    <li>Relaunch Obsidian app</li>
+                </ul>
+                <p style="margin-top: 1rem;"><strong>Android:</strong></p>
+                <ul class="solution-list">
+                    <li>Use file manager to access vault storage</li>
+                    <li>Navigate to .obsidian/plugins/</li>
+                    <li>Create folder and copy files</li>
+                    <li>Force close and reopen Obsidian</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- File Structure -->
+        <h2>📁 File Structure Reference</h2>
+        <div class="file-tree">
+<span class="folder">YourVault/</span>
+├── <span class="folder">.obsidian/</span>
+│   └── <span class="folder">plugins/</span>
+│       └── <span class="folder">document-manager/</span>
+│           ├── <span class="optional">data.json</span> <span style="color: var(--text-muted);">(created after first run)</span>
+│           ├── <span class="required">main.js</span> <span style="color: var(--text-muted);">(required)</span>
+│           ├── <span class="required">manifest.json</span> <span style="color: var(--text-muted);">(required)</span>
+│           └── <span class="required">styles.css</span> <span style="color: var(--text-muted);">(required)</span>
+├── <span class="folder">Covers/</span> <span style="color: var(--text-muted);">(optional, for cover images)</span>
+│   ├── <span class="file">book1.jpg</span>
+│   └── <span class="file">book2.png</span>
+└── <span class="file">Your Notes...</span>
+        </div>
+
+    </main>
+
+    <footer>
+        <div class="footer-links">
+            <a href="userguide.html">📖 User Guide</a>
+            <a href="developer.html">👨‍💻 Developer Guide</a>
+            <a href="changelog.html">📋 Changelog</a>
+            <a href="#">🐛 Report Issue</a>
+        </div>
+        <p style="color: var(--text-muted);">📚 Document Manager for Obsidian • MIT License</p>
+    </footer>
+
+    <script>
+        // Method Tab Switching
+        document.querySelectorAll('.method-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active from all tabs
+                document.querySelectorAll('.method-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.method-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active to clicked tab
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.method).classList.add('active');
+            });
+        });
+
+        // Troubleshoot Toggle
+        function toggleTroubleshoot(header) {
+            const item = header.parentElement;
+            item.classList.toggle('open');
+        }
+
+        // Copy Code
+        function copyCode(btn) {
+            const code = btn.closest('.code-block').querySelector('pre').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy', 2000);
+            });
+        }
+    </script>
+</body>
+</html>

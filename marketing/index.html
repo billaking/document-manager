@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Manager - Visual Document Library for Obsidian</title>
+    <meta name="description" content="Transform Obsidian into a powerful visual document library. Browse files with thumbnails, filter by metadata, organize with tags, categories, and ratings.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #7c3aed;
+            --primary-dark: #6d28d9;
+            --primary-light: #a78bfa;
+            --secondary: #06b6d4;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --bg-soft: #1e293b;
+            --bg-muted: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--bg-muted);
+            padding: 1rem 2rem;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-light);
+        }
+
+        .nav-cta {
+            padding: 0.5rem 1.25rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav-cta:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 8rem 2rem 4rem;
+            background: linear-gradient(135deg, var(--bg) 0%, var(--bg-soft) 50%, var(--bg) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 80%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.1) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--text) 0%, var(--primary-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-text p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1.75rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
+        }
+
+        .btn-secondary {
+            background: var(--bg-muted);
+            color: var(--text);
+            border: 1px solid var(--bg-muted);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-soft);
+            border-color: var(--primary);
+        }
+
+        .hero-visual {
+            position: relative;
+        }
+
+        .hero-mockup {
+            background: var(--bg-soft);
+            border-radius: 1rem;
+            border: 1px solid var(--bg-muted);
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .mockup-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-muted);
+            border-bottom: 1px solid var(--bg);
+        }
+
+        .mockup-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .mockup-dot.red { background: #ef4444; }
+        .mockup-dot.yellow { background: #f59e0b; }
+        .mockup-dot.green { background: #10b981; }
+
+        .mockup-body {
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .mockup-card {
+            background: var(--bg);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            border: 1px solid var(--bg-muted);
+        }
+
+        .mockup-thumb {
+            height: 100px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .mockup-info {
+            padding: 0.75rem;
+        }
+
+        .mockup-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .mockup-meta {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 6rem 2rem;
+            background: var(--bg-soft);
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .section-header p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .features-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--bg);
+            border-radius: 1rem;
+            padding: 2rem;
+            border: 1px solid var(--bg-muted);
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 40px rgba(124, 58, 237, 0.2);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        /* View Modes Section */
+        .view-modes {
+            padding: 6rem 2rem;
+            background: var(--bg);
+        }
+
+        .view-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .view-tab {
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-soft);
+            border: 1px solid var(--bg-muted);
+            border-radius: 0.5rem;
+            color: var(--text);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .view-tab:hover {
+            background: var(--bg-muted);
+        }
+
+        .view-tab.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .view-showcase {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--bg-soft);
+            border-radius: 1rem;
+            border: 1px solid var(--bg-muted);
+            overflow: hidden;
+        }
+
+        .view-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            background: var(--bg-muted);
+            border-bottom: 1px solid var(--bg);
+        }
+
+        .view-content {
+            padding: 2rem;
+            min-height: 300px;
+            display: none;
+        }
+
+        .view-content.active {
+            display: block;
+        }
+
+        /* Grid Preview */
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .preview-card {
+            background: var(--bg);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            border: 1px solid var(--bg-muted);
+        }
+
+        .preview-card-thumb {
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .preview-card-info {
+            padding: 0.75rem;
+        }
+
+        .preview-card-title {
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .preview-card-meta {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* List Preview */
+        .preview-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .preview-list-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg);
+            border-radius: 0.5rem;
+            border: 1px solid var(--bg-muted);
+        }
+
+        .preview-list-icon {
+            font-size: 1.5rem;
+        }
+
+        .preview-list-info {
+            flex: 1;
+        }
+
+        .preview-list-title {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .preview-list-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Table Preview */
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .preview-table th {
+            text-align: left;
+            padding: 0.75rem;
+            background: var(--bg-muted);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .preview-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--bg-muted);
+            font-size: 0.85rem;
+        }
+
+        /* File Types Section */
+        .file-types {
+            padding: 6rem 2rem;
+            background: var(--bg-soft);
+        }
+
+        .file-types-grid {
+            max-width: 800px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        .file-type-card {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: var(--bg);
+            border-radius: 1rem;
+            border: 1px solid var(--bg-muted);
+            transition: all 0.3s;
+        }
+
+        .file-type-card:hover {
+            transform: scale(1.05);
+            border-color: var(--primary);
+        }
+
+        .file-type-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .file-type-card h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .file-type-card p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Testimonials / Use Cases */
+        .use-cases {
+            padding: 6rem 2rem;
+            background: var(--bg);
+        }
+
+        .use-cases-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .use-case {
+            background: linear-gradient(135deg, var(--bg-soft), var(--bg));
+            border-radius: 1rem;
+            padding: 2rem;
+            border: 1px solid var(--bg-muted);
+        }
+
+        .use-case-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .use-case h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.75rem;
+            color: var(--secondary);
+        }
+
+        .use-case p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* CTA Section */
+        .cta {
+            padding: 6rem 2rem;
+            background: linear-gradient(135deg, var(--primary-dark), var(--bg-soft));
+            text-align: center;
+        }
+
+        .cta h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .cta p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Documentation Links */
+        .docs {
+            padding: 4rem 2rem;
+            background: var(--bg);
+        }
+
+        .docs-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .doc-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem 1.5rem;
+            background: var(--bg-soft);
+            border-radius: 0.75rem;
+            border: 1px solid var(--bg-muted);
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.3s;
+        }
+
+        .doc-link:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+            background: var(--bg-muted);
+        }
+
+        .doc-link-icon {
+            font-size: 1.5rem;
+        }
+
+        .doc-link-text h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .doc-link-text p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Donation Section */
+        .donation-section {
+            padding: 6rem 2rem;
+            background: var(--bg-soft);
+        }
+
+        .donation-box {
+            background: linear-gradient(135deg, var(--bg) 0%, #1a1a2e 100%);
+            border: 1px solid var(--bg-muted);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .donation-box h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .donation-box > p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .donation-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .donation-method {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1.25rem 1rem;
+            background: var(--bg-soft);
+            border: 1px solid var(--bg-muted);
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .donation-method:hover {
+            border-color: var(--primary);
+            background: var(--bg-muted);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.2);
+        }
+
+        .donation-method-icon {
+            font-size: 2rem;
+        }
+
+        .donation-method-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .donation-note {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-soft);
+            border-top: 1px solid var(--bg-muted);
+            padding: 3rem 2rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-light);
+        }
+
+        .footer-copy {
+            width: 100%;
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--bg-muted);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-text h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .hero-visual {
+                order: -1;
+            }
+
+            .mockup-body {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .preview-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .file-types-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-text h1 {
+                font-size: 2rem;
+            }
+
+            .section-header h2 {
+                font-size: 1.75rem;
+            }
+
+            .view-tabs {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .preview-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero-visual {
+            animation: float 6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">
+                <span class="logo-icon">📚</span>
+                <span>Document Manager</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#views">View Modes</a></li>
+                <li><a href="#docs">Documentation</a></li>
+                <li><a href="#support">Donate</a></li>
+                <li><a href="https://github.com/billaking/document-manager">GitHub</a></li>
+            </ul>
+            <a href="instructions.html" class="nav-cta">Install Now</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Visual Document Library for Obsidian</h1>
+                <p>Transform your Obsidian vault into a powerful document library. Browse files with beautiful thumbnails, filter by metadata, and organize with tags, categories, and ratings—all without leaving Obsidian.</p>
+                <div class="hero-buttons">
+                    <a href="instructions.html" class="btn btn-primary">
+                        📥 Install Plugin
+                    </a>
+                    <a href="userguide.html" class="btn btn-secondary">
+                        📖 View Documentation
+                    </a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-mockup">
+                    <div class="mockup-header">
+                        <span class="mockup-dot red"></span>
+                        <span class="mockup-dot yellow"></span>
+                        <span class="mockup-dot green"></span>
+                    </div>
+                    <div class="mockup-body">
+                        <div class="mockup-card">
+                            <div class="mockup-thumb">📝</div>
+                            <div class="mockup-info">
+                                <div class="mockup-title">My Notes</div>
+                                <div class="mockup-meta">⭐⭐⭐⭐⭐ • Notes</div>
+                            </div>
+                        </div>
+                        <div class="mockup-card">
+                            <div class="mockup-thumb" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">📕</div>
+                            <div class="mockup-info">
+                                <div class="mockup-title">Research.pdf</div>
+                                <div class="mockup-meta">⭐⭐⭐⭐ • Research</div>
+                            </div>
+                        </div>
+                        <div class="mockup-card">
+                            <div class="mockup-thumb" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">📖</div>
+                            <div class="mockup-info">
+                                <div class="mockup-title">Book.epub</div>
+                                <div class="mockup-meta">⭐⭐⭐⭐⭐ • Books</div>
+                            </div>
+                        </div>
+                        <div class="mockup-card">
+                            <div class="mockup-thumb" style="background: linear-gradient(135deg, #2ecc71, #27ae60);">🖼️</div>
+                            <div class="mockup-info">
+                                <div class="mockup-title">Photo.jpg</div>
+                                <div class="mockup-meta">⭐⭐⭐ • Images</div>
+                            </div>
+                        </div>
+                        <div class="mockup-card">
+                            <div class="mockup-thumb">📝</div>
+                            <div class="mockup-info">
+                                <div class="mockup-title">Project Plan</div>
+                                <div class="mockup-meta">⭐⭐⭐⭐ • Projects</div>
+                            </div>
+                        </div>
+                        <div class="mockup-card">
+                            <div class="mockup-thumb" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">📕</div>
+                            <div class="mockup-info">
+                                <div class="mockup-title">Manual.pdf</div>
+                                <div class="mockup-meta">⭐⭐⭐ • Reference</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="section-header">
+            <h2>Powerful Features</h2>
+            <p>Everything you need to organize and browse your documents visually</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🖼️</div>
+                <h3>Visual Thumbnails</h3>
+                <p>Auto-generated thumbnails from document content, or set custom cover images for a beautiful library view.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>Advanced Filtering</h3>
+                <p>Filter by type, category, tags, status, folder, or rating. Full-text search across all metadata.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Multiple View Modes</h3>
+                <p>Switch between Grid, List, and Table views. Choose the layout that fits your workflow.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⭐</div>
+                <h3>Ratings & Categories</h3>
+                <p>Rate documents 1-5 stars, assign categories, and organize with custom statuses.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏷️</div>
+                <h3>Tag Organization</h3>
+                <p>Click tags to filter instantly. Use tag clouds for quick navigation through your library.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📂</div>
+                <h3>Multi-Format Support</h3>
+                <p>Browse Markdown, PDF, EPUB, and image files all in one unified interface.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- View Modes Section -->
+    <section class="view-modes" id="views">
+        <div class="section-header">
+            <h2>Three Ways to View</h2>
+            <p>Choose the view that matches how you work</p>
+        </div>
+        <div class="view-tabs">
+            <button class="view-tab active" data-view="grid">🔲 Grid View</button>
+            <button class="view-tab" data-view="list">☰ List View</button>
+            <button class="view-tab" data-view="table">📊 Table View</button>
+        </div>
+        <div class="view-showcase">
+            <div class="view-header">
+                <span>📚 Document Manager</span>
+                <span style="color: var(--text-muted);">24 documents</span>
+            </div>
+            
+            <!-- Grid View -->
+            <div class="view-content active" id="grid-view">
+                <div class="preview-grid">
+                    <div class="preview-card">
+                        <div class="preview-card-thumb">📝</div>
+                        <div class="preview-card-info">
+                            <div class="preview-card-title">Project Notes</div>
+                            <div class="preview-card-meta">⭐⭐⭐⭐⭐ • Projects</div>
+                        </div>
+                    </div>
+                    <div class="preview-card">
+                        <div class="preview-card-thumb" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">📕</div>
+                        <div class="preview-card-info">
+                            <div class="preview-card-title">Research Paper</div>
+                            <div class="preview-card-meta">⭐⭐⭐⭐ • Research</div>
+                        </div>
+                    </div>
+                    <div class="preview-card">
+                        <div class="preview-card-thumb" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">📖</div>
+                        <div class="preview-card-info">
+                            <div class="preview-card-title">Design Patterns</div>
+                            <div class="preview-card-meta">⭐⭐⭐⭐⭐ • Books</div>
+                        </div>
+                    </div>
+                    <div class="preview-card">
+                        <div class="preview-card-thumb" style="background: linear-gradient(135deg, #2ecc71, #27ae60);">🖼️</div>
+                        <div class="preview-card-info">
+                            <div class="preview-card-title">Screenshot</div>
+                            <div class="preview-card-meta">⭐⭐⭐ • Images</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List View -->
+            <div class="view-content" id="list-view">
+                <div class="preview-list">
+                    <div class="preview-list-item">
+                        <span class="preview-list-icon">📝</span>
+                        <div class="preview-list-info">
+                            <div class="preview-list-title">Project Notes</div>
+                            <div class="preview-list-meta">Projects • Modified Dec 18, 2025</div>
+                        </div>
+                        <span>⭐⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="preview-list-item">
+                        <span class="preview-list-icon">📕</span>
+                        <div class="preview-list-info">
+                            <div class="preview-list-title">Research Paper.pdf</div>
+                            <div class="preview-list-meta">Research • Modified Dec 17, 2025</div>
+                        </div>
+                        <span>⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="preview-list-item">
+                        <span class="preview-list-icon">📖</span>
+                        <div class="preview-list-info">
+                            <div class="preview-list-title">Design Patterns.epub</div>
+                            <div class="preview-list-meta">Books • Modified Dec 15, 2025</div>
+                        </div>
+                        <span>⭐⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="preview-list-item">
+                        <span class="preview-list-icon">🖼️</span>
+                        <div class="preview-list-info">
+                            <div class="preview-list-title">Screenshot.png</div>
+                            <div class="preview-list-meta">Images • Modified Dec 14, 2025</div>
+                        </div>
+                        <span>⭐⭐⭐</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table View -->
+            <div class="view-content" id="table-view">
+                <table class="preview-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Category</th>
+                            <th>Rating</th>
+                            <th>Modified</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>📝</td>
+                            <td>Project Notes</td>
+                            <td>Markdown</td>
+                            <td>Projects</td>
+                            <td>⭐⭐⭐⭐⭐</td>
+                            <td>Dec 18</td>
+                        </tr>
+                        <tr>
+                            <td>📕</td>
+                            <td>Research Paper</td>
+                            <td>PDF</td>
+                            <td>Research</td>
+                            <td>⭐⭐⭐⭐</td>
+                            <td>Dec 17</td>
+                        </tr>
+                        <tr>
+                            <td>📖</td>
+                            <td>Design Patterns</td>
+                            <td>EPUB</td>
+                            <td>Books</td>
+                            <td>⭐⭐⭐⭐⭐</td>
+                            <td>Dec 15</td>
+                        </tr>
+                        <tr>
+                            <td>🖼️</td>
+                            <td>Screenshot</td>
+                            <td>Image</td>
+                            <td>Images</td>
+                            <td>⭐⭐⭐</td>
+                            <td>Dec 14</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- File Types -->
+    <section class="file-types">
+        <div class="section-header">
+            <h2>Supported File Types</h2>
+            <p>One interface for all your documents</p>
+        </div>
+        <div class="file-types-grid">
+            <div class="file-type-card">
+                <div class="file-type-icon">📝</div>
+                <h4>Markdown</h4>
+                <p>.md files</p>
+            </div>
+            <div class="file-type-card">
+                <div class="file-type-icon">📕</div>
+                <h4>PDF</h4>
+                <p>.pdf files</p>
+            </div>
+            <div class="file-type-card">
+                <div class="file-type-icon">📖</div>
+                <h4>EPUB</h4>
+                <p>.epub e-books</p>
+            </div>
+            <div class="file-type-card">
+                <div class="file-type-icon">🖼️</div>
+                <h4>Images</h4>
+                <p>.png, .jpg, .gif, .webp</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Use Cases -->
+    <section class="use-cases">
+        <div class="section-header">
+            <h2>Perfect For</h2>
+            <p>How people use Document Manager</p>
+        </div>
+        <div class="use-cases-grid">
+            <div class="use-case">
+                <div class="use-case-icon">📚</div>
+                <h3>Book Libraries</h3>
+                <p>Organize your e-book collection with covers, ratings, and reading status. Filter by genre, author, or rating.</p>
+            </div>
+            <div class="use-case">
+                <div class="use-case-icon">🔬</div>
+                <h3>Research Papers</h3>
+                <p>Manage PDF papers and notes together. Tag by topic, track review status, and find papers instantly.</p>
+            </div>
+            <div class="use-case">
+                <div class="use-case-icon">📋</div>
+                <h3>Project Management</h3>
+                <p>Visual overview of project documentation. Track status, organize by category, and quickly access files.</p>
+            </div>
+            <div class="use-case">
+                <div class="use-case-icon">🎨</div>
+                <h3>Creative Portfolios</h3>
+                <p>Browse images and design documents visually. Perfect for artists, designers, and photographers.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <h2>Ready to Get Started?</h2>
+        <p>Install Document Manager and transform how you browse and organize your Obsidian vault.</p>
+        <div class="cta-buttons">
+            <a href="instructions.html" class="btn btn-primary">📥 Install Now</a>
+            <a href="https://github.com/billaking/document-manager" class="btn btn-secondary">⭐ Star on GitHub</a>
+        </div>
+    </section>
+
+    <!-- Donation Section -->
+    <section class="donation-section" id="support">
+        <div class="section-header">
+            <h2>💜 Support Development</h2>
+        </div>
+        <div class="donation-box">
+            <h2>Help Keep This Project Free</h2>
+            <p>
+                Document Manager is free and open source forever. If this plugin has helped organize your vault, 
+                consider supporting its continued development.
+            </p>
+            
+            <div class="donation-methods">
+                <a href="https://wpacm.billaking.com/street-evangelist-companion/" class="donation-method" target="_blank">
+                    <span class="donation-method-icon">💳</span>
+                    <span class="donation-method-name">PayPal</span>
+                </a>
+                <a href="https://cash.app/$billaking777" class="donation-method" target="_blank">
+                    <span class="donation-method-icon">💵</span>
+                    <span class="donation-method-name">Cash App</span>
+                </a>
+                <a href="https://venmo.com/William-King-867" class="donation-method" target="_blank">
+                    <span class="donation-method-icon">📱</span>
+                    <span class="donation-method-name">Venmo</span>
+                </a>
+            </div>
+            
+            <p class="donation-note">
+                Your support helps fund new features, bug fixes, and documentation. Thank you! 🙏
+            </p>
+        </div>
+    </section>
+
+    <!-- Documentation Links -->
+    <section class="docs" id="docs">
+        <div class="section-header">
+            <h2>Documentation</h2>
+        </div>
+        <div class="docs-grid">
+            <a href="userguide.html" class="doc-link">
+                <span class="doc-link-icon">📖</span>
+                <div class="doc-link-text">
+                    <h4>User Guide</h4>
+                    <p>Complete usage guide</p>
+                </div>
+            </a>
+            <a href="developer.html" class="doc-link">
+                <span class="doc-link-icon">👨‍💻</span>
+                <div class="doc-link-text">
+                    <h4>Developer Guide</h4>
+                    <p>Technical documentation</p>
+                </div>
+            </a>
+            <a href="instructions.html" class="doc-link">
+                <span class="doc-link-icon">📦</span>
+                <div class="doc-link-text">
+                    <h4>Installation</h4>
+                    <p>Setup instructions</p>
+                </div>
+            </a>
+            <a href="changelog.html" class="doc-link">
+                <span class="doc-link-icon">📋</span>
+                <div class="doc-link-text">
+                    <h4>Changelog</h4>
+                    <p>Version history</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span>📚</span>
+                <span>Document Manager</span>
+            </div>
+            <div class="footer-links">
+                <a href="https://github.com/billaking/document-manager">GitHub</a>
+                <a href="https://github.com/billaking/document-manager/issues">Report Issue</a>
+                <a href="userguide.html">Documentation</a>
+                <a href="https://obsidian.md">Obsidian.md</a>
+            </div>
+            <div class="footer-copy">
+                <p>MIT License • Made with ❤️ by Billaking • v1.0.0</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // View Tab Switching
+        document.querySelectorAll('.view-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active from all
+                document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.view-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active to clicked
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.view + '-view').classList.add('active');
+            });
+        });
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

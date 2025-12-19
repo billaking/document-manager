@@ -1,0 +1,9 @@
+{
+	"id": "document-manager",
+	"name": "Document Manager",
+	"version": "1.0.0",
+	"minAppVersion": "1.0.0",
+	"description": "A document management system with thumbnails, tags, and property-based categorization for Markdown, PDF, and EPUB files.",
+	"author": "Billaking",
+	"isDesktopOnly": false
+}
